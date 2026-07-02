@@ -6,7 +6,7 @@ import type { Message, ToolCall, APIModel } from '../types/chat';
 
 const API_BASE = 'http://127.0.0.1:8000';
 
-export const useChat = () => {
+export const useChat = (provider?: string, apiKeys?: Record<string, string>) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -24,6 +24,10 @@ export const useChat = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const socketRef = useRef<WebSocket | null>(null);
+  const providerRef = useRef(provider || 'ollama');
+  const apiKeysRef = useRef(apiKeys || {});
+  providerRef.current = provider || 'ollama';
+  apiKeysRef.current = apiKeys || {};
 
   const { data: modelsList = [], refetch: refetchModels } = useQuery<APIModel[]>({
     queryKey: ['models'],
@@ -150,6 +154,8 @@ export const useChat = () => {
             message: userMessage,
             session_id: currentSessionId,
             model: modelId,
+            provider: providerRef.current,
+            api_keys: apiKeysRef.current,
           })
         );
       };

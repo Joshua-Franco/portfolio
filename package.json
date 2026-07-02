@@ -2,10 +2,14 @@
   "name": "portfolio",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter @portfolio/web dev",
+    "dev": "concurrently -n web,api -c cyan,yellow \"pnpm dev:web\" \"pnpm dev:api\"",
     "build": "pnpm --filter @portfolio/web build",
     "lint": "pnpm --filter @portfolio/web lint",
     "preview": "pnpm --filter @portfolio/web preview",
-    "dev:web": "pnpm --filter @portfolio/web dev"
+    "dev:web": "pnpm --filter @portfolio/web dev",
+    "dev:api": "cd apps/backend && python -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8000"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
   }
 }

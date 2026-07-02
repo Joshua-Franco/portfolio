@@ -33,6 +33,8 @@ import {
 } from '../components/ai-elements/attachments'
 import type { Message as MessageType, ToolCall } from '../types/chat'
 import { SearchModal } from '../components/SearchModal'
+import { SettingsProvider, useSettings } from '../contexts/SettingsContext'
+import { SettingsModal } from '../components/SettingsModal'
 
 const attachmentData = (file: File, id: string) => ({
   id,
@@ -108,13 +110,23 @@ function DeleteDialog({ open, onCancel, onConfirm }: { open: boolean; onCancel: 
 }
 
 export default function Chat() {
+  return (
+    <SettingsProvider>
+      <ChatInner />
+    </SettingsProvider>
+  )
+}
+
+function ChatInner() {
   const navigate = useNavigate()
-  const chat = useChat()
+  const { provider, apiKeys } = useSettings()
+  const chat = useChat(provider, apiKeys)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputContainerRef = useRef<HTMLDivElement>(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [isFullScreen, setIsFullScreen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
   const [renameTarget, setRenameTarget] = useState<string | null>(null)
   const [renameValue, setRenameValue] = useState('')
@@ -284,6 +296,13 @@ export default function Chat() {
               <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 50 50" fill="currentColor">
                 <path d="M 21 3 C 11.601563 3 4 10.601563 4 20 C 4 29.398438 11.601563 37 21 37 C 24.355469 37 27.460938 36.015625 30.09375 34.34375 L 42.375 46.625 L 46.625 42.375 L 34.5 30.28125 C 36.679688 27.421875 38 23.878906 38 20 C 38 10.601563 30.398438 3 21 3 Z M 21 7 C 28.199219 7 34 12.800781 34 20 C 34 27.199219 28.199219 33 21 33 C 13.800781 33 8 27.199219 8 20 C 8 12.800781 13.800781 7 21 7 Z" />
               </svg>
+            </button>
+            <button
+              onClick={() => setSettingsOpen(true)}
+              className="text-[#c6c6c7] hover:text-white transition-all duration-300 hover:scale-110 active:scale-95 flex items-center justify-center p-2 rounded-full hover:bg-white/5"
+              title="Settings"
+            >
+              <span className="material-symbols-outlined text-[22px]">settings</span>
             </button>
             <ModelSelector>
             <ModelSelectorTrigger asChild>
@@ -492,6 +511,11 @@ export default function Chat() {
         onClose={() => setSearchOpen(false)}
         chats={chat.chats}
         onSelectChat={(e, title, id) => chat.handleLoadChat(e, title, id)}
+      />
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
       />
     </div>
   )
